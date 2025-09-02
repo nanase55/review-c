@@ -3,14 +3,14 @@ package service
 import (
 	"context"
 
-	pb "review-c/api/customer/v1"
+	v1 "review-c/api/customer/v1"
 	"review-c/internal/biz"
 
 	"github.com/go-kratos/kratos/v2/log"
 )
 
 type CustomerService struct {
-	pb.UnimplementedCustomerServer
+	v1.UnimplementedCustomerServer
 
 	uc  *biz.CustomerUsecase
 	log *log.Helper
@@ -23,7 +23,7 @@ func NewCustomerService(uc *biz.CustomerUsecase, logger log.Logger) *CustomerSer
 	}
 }
 
-func (c *CustomerService) CreateReview(ctx context.Context, req *pb.CreateReviewRequest) (*pb.CreateReviewReply, error) {
+func (c *CustomerService) CreateReview(ctx context.Context, req *v1.CreateReviewRequest) (*v1.CreateReviewReply, error) {
 	c.log.WithContext(ctx).Debug("[service] CreateReview")
 
 	reviewId, err := c.uc.CreateReview(ctx, &biz.CreateReviewParam{
@@ -39,5 +39,16 @@ func (c *CustomerService) CreateReview(ctx context.Context, req *pb.CreateReview
 		return nil, err
 	}
 
-	return &pb.CreateReviewReply{ReviewId: reviewId}, nil
+	return &v1.CreateReviewReply{ReviewId: reviewId}, nil
+}
+
+func (c *CustomerService) ListReviewByUserId(ctx context.Context, req *v1.ListReviewByUserIdRequest) (*v1.ListReviewByUserIdReply, error) {
+	c.log.WithContext(ctx).Debug("[service] ListReviewByUserId")
+
+	ret, err := c.uc.ListReviewByUserID(ctx, req.GetLastId(), req.GetSize())
+	if err != nil {
+		return nil, err
+	}
+
+	return ret, nil
 }

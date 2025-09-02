@@ -101,6 +101,36 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.review.v1.GetReviewReply'
+    /v1/{size:
+        get:
+            tags:
+                - Review
+            description: C端查看userId下所有评价
+            operationId: Review_ListReviewByUserId
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: lastId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: size
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.review.v1.ListReviewByUserIdReply'
     /v1/{userId}/reviews:
         get:
             tags:
@@ -113,11 +143,10 @@ paths:
                   required: true
                   schema:
                     type: string
-                - name: page
+                - name: lastId
                   in: query
                   schema:
-                    type: integer
-                    format: int32
+                    type: string
                 - name: size
                   in: query
                   schema:
@@ -186,6 +215,52 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.customer.v1.CreateReviewReply'
+    c/v1/reviews:
+        get:
+            tags:
+                - Customer
+            operationId: Customer_ListReviewByUserId
+            parameters:
+                - name: lastId
+                  in: query
+                  schema:
+                    type: string
+                - name: size
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.customer.v1.ListReviewByUserIdReply'
+    c/v1/reviews?lastId={size:
+        get:
+            tags:
+                - Customer
+            operationId: Customer_ListReviewByUserId
+            parameters:
+                - name: lastId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: size
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.customer.v1.ListReviewByUserIdReply'
     o/v1/appeal/audit:
         post:
             tags:
@@ -308,6 +383,42 @@ components:
                     type: string
                 anonymous:
                     type: boolean
+        api.customer.v1.ListReviewByUserIdReply:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.customer.v1.ReviewInfo'
+                lastId:
+                    type: string
+            description: 用户评价列表的返回值
+        api.customer.v1.ReviewInfo:
+            type: object
+            properties:
+                reviewId:
+                    type: string
+                orderId:
+                    type: string
+                score:
+                    type: integer
+                    format: int32
+                serviceScore:
+                    type: integer
+                    format: int32
+                expressScore:
+                    type: integer
+                    format: int32
+                content:
+                    type: string
+                picInfo:
+                    type: string
+                videoInfo:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+            description: 评价信息
         api.operation.v1.AuditAppealReply:
             type: object
             properties: {}
@@ -456,6 +567,8 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/api.review.v1.ReviewInfo'
+                lastId:
+                    type: string
             description: 用户评价列表的返回值
         api.review.v1.ReplyReviewReply:
             type: object

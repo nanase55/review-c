@@ -3,7 +3,7 @@ package data
 import (
 	"context"
 	"fmt"
-	v1 "review-c/api/review/v1"
+	pb "review-c/api/review/v1"
 	"review-c/internal/biz"
 	"strconv"
 	"time"
@@ -27,7 +27,7 @@ func (c *customerRepo) CreateReview(ctx context.Context, param *biz.CreateReview
 	c.log.WithContext(ctx).Debugf("[data] CreateReview param:%v", param)
 
 	// 1. 调用review-service rpc
-	ret, err := c.data.rc.CreateReview(ctx, &v1.CreateReviewRequest{
+	ret, err := c.data.rc.CreateReview(ctx, &pb.CreateReviewRequest{
 		UserId:       param.UserId,
 		OrderId:      param.OrderId,
 		Score:        param.Score,
@@ -46,8 +46,24 @@ func (c *customerRepo) CreateReview(ctx context.Context, param *biz.CreateReview
 	return ret.GetReviewId(), nil
 }
 
+func (c *customerRepo) ListReviewByUserID(ctx context.Context, userId int64, lastId int64, size int32) (*pb.ListReviewByUserIdReply, error) {
+	c.log.WithContext(ctx).Debugf("[data] ListReviewByUserID UserId: %d", userId)
+
+	ret, err := c.data.rc.ListReviewByUserId(ctx, &pb.ListReviewByUserIdRequest{
+		UserId: userId,
+		LastId: lastId,
+		Size:   int32(size),
+	})
+	if err != nil {
+		c.log.Errorf("[data] ListReviewByUserID 调用 review-service rpc ListReviewByUserID失败: %v", err)
+		return nil, err
+	}
+
+	return ret, nil
+}
+
 // LimitUserAction 使用Redis和Lua脚本对用户操作进行限流
-func (c *customerRepo) LimitUserAction(ctx context.Context, userId int, windowMs int, limit int) (bool, error) {
+func (c *customerRepo) LimitUserAction(ctx context.Context, userId int64, windowMs int, limit int32) (bool, error) {
 	luaScript := `
 		-- KEYS[1] = 限流 key,比如 "limit:userId:123"
 		-- ARGV[1] = 当前时间戳（毫秒）
@@ -74,7 +90,7 @@ func (c *customerRepo) LimitUserAction(ctx context.Context, userId int, windowMs
 		return 1
 		`
 
-	key := "limit:userId:" + strconv.Itoa(userId)
+	key := "limit:userId:" + strconv.Itoa(int(userId))
 	nowMs := time.Now().UnixNano() / int64(time.Millisecond) // 当前时间戳（毫秒）
 	result, err := c.data.redis.Eval(ctx, luaScript, []string{key}, nowMs, windowMs, limit).Result()
 
