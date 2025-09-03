@@ -5,7 +5,6 @@ import (
 	"fmt"
 	pb "review-c/api/review/v1"
 	"review-c/internal/biz"
-	"strconv"
 	"time"
 
 	"github.com/go-kratos/kratos/v2/log"
@@ -46,7 +45,7 @@ func (c *customerRepo) CreateReview(ctx context.Context, param *biz.CreateReview
 	return ret.GetReviewId(), nil
 }
 
-func (c *customerRepo) ListReviewByUserID(ctx context.Context, userId int64, lastId int64, size int32) (*pb.ListReviewByUserIdReply, error) {
+func (c *customerRepo) ListReviewByUserID(ctx context.Context, userId string, lastId int64, size int32) (*pb.ListReviewByUserIdReply, error) {
 	c.log.WithContext(ctx).Debugf("[data] ListReviewByUserID UserId: %d", userId)
 
 	ret, err := c.data.rc.ListReviewByUserId(ctx, &pb.ListReviewByUserIdRequest{
@@ -63,7 +62,7 @@ func (c *customerRepo) ListReviewByUserID(ctx context.Context, userId int64, las
 }
 
 // LimitUserAction 使用Redis和Lua脚本对用户操作进行限流
-func (c *customerRepo) LimitUserAction(ctx context.Context, userId int64, windowMs int, limit int32) (bool, error) {
+func (c *customerRepo) LimitUserAction(ctx context.Context, userId string, windowMs int, limit int32) (bool, error) {
 	luaScript := `
 		-- KEYS[1] = 限流 key,比如 "limit:userId:123"
 		-- ARGV[1] = 当前时间戳（毫秒）
@@ -90,7 +89,7 @@ func (c *customerRepo) LimitUserAction(ctx context.Context, userId int64, window
 		return 1
 		`
 
-	key := "limit:userId:" + strconv.Itoa(int(userId))
+	key := "limit:userId:" + userId
 	nowMs := time.Now().UnixNano() / int64(time.Millisecond) // 当前时间戳（毫秒）
 	result, err := c.data.redis.Eval(ctx, luaScript, []string{key}, nowMs, windowMs, limit).Result()
 

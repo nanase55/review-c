@@ -9,7 +9,7 @@ import (
 )
 
 type CreateReviewParam struct {
-	UserId       int64
+	UserId       string
 	OrderId      int64
 	Score        int32
 	ServiceScore int32
@@ -20,9 +20,9 @@ type CreateReviewParam struct {
 
 type CustomerRepo interface {
 	CreateReview(context.Context, *CreateReviewParam) (int64, error)
-	ListReviewByUserID(ctx context.Context, userId int64, lastId int64, size int32) (*pb.ListReviewByUserIdReply, error)
+	ListReviewByUserID(ctx context.Context, userId string, lastId int64, size int32) (*pb.ListReviewByUserIdReply, error)
 
-	LimitUserAction(ctx context.Context, userId int64, windowMs int, limit int32) (bool, error)
+	LimitUserAction(ctx context.Context, userId string, windowMs int, limit int32) (bool, error)
 }
 
 type CustomerUsecase struct {
@@ -38,7 +38,7 @@ func (uc *CustomerUsecase) CreateReview(ctx context.Context, param *CreateReview
 	uc.log.WithContext(ctx).Debugf("[biz] CreateReview param:%v", param)
 	// 1. 业务参数处理
 	// 2.1 通过用户服务获取用户id
-	param.UserId = 123
+	param.UserId = "123"
 
 	// 2. 限流: 同一用户 1 分钟最多评价 10 次
 	ok, err := uc.repo.LimitUserAction(ctx, param.UserId, 600000, 10)
@@ -58,11 +58,11 @@ func (uc *CustomerUsecase) CreateReview(ctx context.Context, param *CreateReview
 func (uc *CustomerUsecase) ListReviewByUserID(ctx context.Context, lastId int64, size int32) (*v1.ListReviewByUserIdReply, error) {
 	// 1. 业务参数处理
 	// 2.1 通过用户服务获取用户id
-	userId := 123
+	userId := "123"
 
 	uc.log.WithContext(ctx).Debug("[biz] ListReviewByUserID UserId: %d", userId)
 
-	ret, err := uc.repo.ListReviewByUserID(ctx, int64(userId), lastId, size)
+	ret, err := uc.repo.ListReviewByUserID(ctx, userId, lastId, size)
 	if err != nil {
 		return nil, err
 	}
