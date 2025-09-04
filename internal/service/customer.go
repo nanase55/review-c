@@ -33,6 +33,8 @@ func (c *CustomerService) CreateReview(ctx context.Context, req *v1.CreateReview
 		ExpressScore: req.GetExpressScore(),
 		Content:      req.GetContent(),
 		Anonymous:    req.GetAnonymous(),
+		PicInfo:      req.GetPicInfo(),
+		VideoInfo:    req.GetVideoInfo(),
 	})
 
 	if err != nil {

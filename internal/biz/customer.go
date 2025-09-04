@@ -16,6 +16,8 @@ type CreateReviewParam struct {
 	ExpressScore int32
 	Content      string
 	Anonymous    bool
+	PicInfo      string
+	VideoInfo    string
 }
 
 type CustomerRepo interface {

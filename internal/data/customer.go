@@ -34,6 +34,8 @@ func (c *customerRepo) CreateReview(ctx context.Context, param *biz.CreateReview
 		ServiceScore: param.ServiceScore,
 		Content:      param.Content,
 		Anonymous:    param.Anonymous,
+		PicInfo:      param.PicInfo,
+		VideoInfo:    param.VideoInfo,
 	})
 
 	if err != nil {
